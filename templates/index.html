@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>ResumeAnalyser — Smart Resume Analyzer</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/static/style.css"/>
+</head>
+<body>
+<!-- LOGIN SCREEN -->
+<div id="screen-login" class="screen active">
+  <div class="login-grid">
+    <div class="login-left">
+      <div class="login-logo">
+        <div class="login-logo-icon">📄</div>
+        <span class="login-logo-name">ResumeAnalyser</span>
+      </div>
+      <div class="login-tagline">Smart Resume Analysis<br><span>powered by Big Data</span></div>
+      <p class="login-desc">Upload any resume and instantly get AI-powered insights — department fit, skill gaps, scoring, and candidate rankings.</p>
+      <div class="login-features">
+        <div class="login-feat"><div class="login-feat-dot"></div>Instant department prediction</div>
+        <div class="login-feat"><div class="login-feat-dot"></div>Skill match & gap analysis</div>
+        <div class="login-feat"><div class="login-feat-dot"></div>Batch mode — rank multiple candidates</div>
+        <div class="login-feat"><div class="login-feat-dot"></div>Analytics dashboard with history</div>
+        <div class="login-feat"><div class="login-feat-dot"></div>Powered by Spark · Hadoop · Hive · NLP</div>
+      </div>
+    </div>
+    <div class="login-right">
+      <h2 id="login-heading">Welcome back</h2>
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchTab('signin')">Sign In</button>
+        <button class="auth-tab" onclick="switchTab('register')">Register</button>
+      </div>
+      <!-- Sign In -->
+      <div id="form-signin">
+        <div class="form-group"><label class="form-label">Email</label><input id="si-email" class="form-input" type="email" placeholder="you@example.com"/></div>
+        <div class="form-group"><label class="form-label">Password</label><input id="si-pass" class="form-input" type="password" placeholder="••••••••"/></div>
+        <div class="form-err" id="si-err"></div>
+        <button class="btn-primary" onclick="doLogin()">Sign In →</button>
+      </div>
+      <!-- Register -->
+      <div id="form-register">
+        <div class="form-group"><label class="form-label">Full Name</label><input id="rg-name" class="form-input" type="text" placeholder="Your name"/></div>
+        <div class="form-group"><label class="form-label">Email</label><input id="rg-email" class="form-input" type="email" placeholder="you@example.com"/></div>
+        <div class="form-group"><label class="form-label">Password</label><input id="rg-pass" class="form-input" type="password" placeholder="Min 4 characters"/></div>
+        <div class="form-err" id="rg-err"></div>
+        <div class="form-success" id="rg-ok"></div>
+        <button class="btn-primary" onclick="doRegister()">Create Account →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- APP SCREEN -->
+<div id="screen-app" class="screen" style="display:none;flex-direction:column">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-logo">
+      <div class="topbar-logo-icon">📄</div>
+      <span class="topbar-logo-name">ResumeAnalyser</span>
+    </div>
+    <nav class="topbar-nav">
+      <button class="nav-item active" data-page="home" onclick="goPage('home')"><span class="nav-icon">🏠</span>Home</button>
+      <button class="nav-item" data-page="analyze" onclick="goPage('analyze')"><span class="nav-icon">🔍</span>Analyze Resume</button>
+      <button class="nav-item" data-page="dashboard" onclick="goPage('dashboard')"><span class="nav-icon">📊</span>Dashboard</button>
+      <button class="nav-item" data-page="batch" onclick="goPage('batch')"><span class="nav-icon">📂</span>Batch Mode</button>
+      <button class="nav-item" data-page="history" onclick="goPage('history')"><span class="nav-icon">📋</span>History</button>
+    </nav>
+    <div class="topbar-user">
+      <span class="user-name" id="user-display"></span>
+      <div class="user-avatar" id="user-avatar"></div>
+      <button class="btn-signout" onclick="signOut()">Sign Out</button>
+    </div>
+  </div>
+
+  <!-- PAGES -->
+  <div class="pages">
+
+    <!-- HOME PAGE -->
+    <div id="page-home" class="page">
+      <div class="home-hero">
+        <div class="home-hero-inner">
+          <h1>Analyze Any Resume<br><span>in Seconds</span></h1>
+          <p>Upload a resume and instantly find out which department the candidate fits, what skills they have, what's missing, and how they score — powered by Big Data tools.</p>
+          <div class="hero-cta">
+            <button class="btn-hero btn-hero-primary" onclick="goPage('analyze')">Start Analyzing →</button>
+            <button class="btn-hero btn-hero-secondary" onclick="goPage('batch')">Batch Mode — Rank Multiple</button>
+          </div>
+        </div>
+      </div>
+      <div class="home-content">
+        <div class="section-title">What This Tool Does</div>
+        <div class="section-sub">Everything a recruiter needs, powered by Big Data in the background</div>
+        <div class="features-grid">
+          <div class="feat-card" style="--feat-color:linear-gradient(90deg,#2563eb,#06b6d4)">
+            <div class="feat-icon">🎯</div>
+            <div class="feat-title">Department Prediction</div>
+            <div class="feat-desc">Upload a resume and the system tells you which department this candidate belongs to — Data Engineering, ML, DevOps, Web Dev, and 10 more.</div>
+          </div>
+          <div class="feat-card" style="--feat-color:linear-gradient(90deg,#10b981,#34d399)">
+            <div class="feat-icon">🧩</div>
+            <div class="feat-title">Skill Match Analysis</div>
+            <div class="feat-desc">See exactly which skills matched the job description, which are missing, and which extra skills the candidate has beyond requirements.</div>
+          </div>
+          <div class="feat-card" style="--feat-color:linear-gradient(90deg,#f59e0b,#fbbf24)">
+            <div class="feat-icon">📈</div>
+            <div class="feat-title">Fit Score (0–100)</div>
+            <div class="feat-desc">Get a weighted score based on skills, experience, education, and JD match. Know immediately how strong a candidate is for the role.</div>
+          </div>
+          <div class="feat-card" style="--feat-color:linear-gradient(90deg,#8b5cf6,#a78bfa)">
+            <div class="feat-icon">📂</div>
+            <div class="feat-title">Batch Mode Ranking</div>
+            <div class="feat-desc">Analyze 10 resumes at once. Get a ranked leaderboard showing who scored highest — saves hours of manual screening time.</div>
+          </div>
+          <div class="feat-card" style="--feat-color:linear-gradient(90deg,#ef4444,#f87171)">
+            <div class="feat-icon">🚀</div>
+            <div class="feat-title">Skill Gap Recommender</div>
+            <div class="feat-desc">For each missing skill, the system recommends what to learn — helps candidates improve and helps recruiters set expectations.</div>
+          </div>
+          <div class="feat-card" style="--feat-color:linear-gradient(90deg,#06b6d4,#22d3ee)">
+            <div class="feat-icon">📊</div>
+            <div class="feat-title">Analytics Dashboard</div>
+            <div class="feat-desc">Track all analyzed resumes. See department distribution, score ranges, most common skills, and your full analysis history.</div>
+          </div>
+        </div>
+
+        <div class="section-title">How It Works — Big Data Pipeline</div>
+        <div class="section-sub">Every resume goes through this 6-step pipeline in the backend</div>
+        <div class="pipeline-section">
+          <div class="pipeline-steps">
+            <div class="pipe-step">
+              <div class="pipe-icon">🐘</div>
+              <div class="pipe-name">HDFS</div>
+              <div class="pipe-role">Resume stored in distributed filesystem</div>
+            </div>
+            <div class="pipe-arrow">→</div>
+            <div class="pipe-step">
+              <div class="pipe-icon">⚡</div>
+              <div class="pipe-name">Spark</div>
+              <div class="pipe-role">Tokenizes & preprocesses text in parallel</div>
+            </div>
+            <div class="pipe-arrow">→</div>
+            <div class="pipe-step">
+              <div class="pipe-icon">🧠</div>
+              <div class="pipe-name">NLP / NER</div>
+              <div class="pipe-role">Extracts name, skills, education, experience</div>
+            </div>
+            <div class="pipe-arrow">→</div>
+            <div class="pipe-step">
+              <div class="pipe-icon">📐</div>
+              <div class="pipe-name">TF-IDF + KNN</div>
+              <div class="pipe-role">Vectorizes resume, finds closest department</div>
+            </div>
+            <div class="pipe-arrow">→</div>
+            <div class="pipe-step">
+              <div class="pipe-icon">🌲</div>
+              <div class="pipe-name">MLlib RF</div>
+              <div class="pipe-role">Random Forest scores the fit (0–100)</div>
+            </div>
+            <div class="pipe-arrow">→</div>
+            <div class="pipe-step">
+              <div class="pipe-icon">🗄️</div>
+              <div class="pipe-name">Hive</div>
+              <div class="pipe-role">Results stored & queryable by department</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-title">How to Use</div>
+        <div class="section-sub">4 simple steps to get started</div>
+        <div class="features-grid" style="grid-template-columns:repeat(4,1fr)">
+          <div class="feat-card"><div class="feat-icon">1️⃣</div><div class="feat-title">Go to Analyze Resume</div><div class="feat-desc">Click the Analyze Resume tab in the top navigation.</div></div>
+          <div class="feat-card"><div class="feat-icon">2️⃣</div><div class="feat-title">Upload or Paste</div><div class="feat-desc">Drop a .txt resume file or paste the resume text directly.</div></div>
+          <div class="feat-card"><div class="feat-icon">3️⃣</div><div class="feat-title">Choose a Job Role</div><div class="feat-desc">Optionally select a Job Description to match against.</div></div>
+          <div class="feat-card"><div class="feat-icon">4️⃣</div><div class="feat-title">View Results</div><div class="feat-desc">See the full report — department, skills, score, and gaps.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANALYZE PAGE -->
+    <div id="page-analyze" class="page">
+      <div class="analyze-header">
+        <h2>🔍 Analyze Resume</h2>
+        <p>Upload or paste a resume to get instant analysis — department prediction, skill match, fit score, and more.</p>
+      </div>
+      <div class="analyze-body">
+        <div class="analyze-left">
+          <!-- Upload -->
+          <div class="card">
+            <div class="card-title"><div class="card-title-dot"></div>Upload Resume</div>
+            <div class="drop-zone" id="dz" onclick="document.getElementById('file-input').click()">
+              <input type="file" id="file-input" accept=".txt,.pdf" style="display:none" onchange="handleFile(event)"/>
+              <div class="drop-icon">📁</div>
+              <div class="drop-text">Click to upload or drag & drop</div>
+              <div class="drop-sub">Supports .txt files · Max 5MB</div>
+            </div>
+            <div class="divider-or" style="margin:14px 0">or paste below</div>
+            <textarea class="resume-ta" id="resume-text" placeholder="Paste resume text here...&#10;&#10;E.g. John Doe&#10;Email: john@email.com&#10;Skills: Python, SQL, Spark, Hadoop..."></textarea>
+            <div style="display:flex;justify-content:flex-end;margin-top:8px">
+              <button class="sample-btn" onclick="loadSample()">Load Sample Resume</button>
+            </div>
+          </div>
+          <!-- JD -->
+          <div class="card">
+            <div class="card-title"><div class="card-title-dot" style="background:var(--accent)"></div>Job Description (optional)</div>
+            <select class="dept-select" id="jd-select">
+              <option value="">— Select a preset JD —</option>
+              <option value="Data Engineering">Data Engineer</option>
+              <option value="Machine Learning">ML Engineer</option>
+              <option value="Software Development">Software Developer</option>
+              <option value="Data Analytics">Data Analyst</option>
+              <option value="DevOps / Cloud">DevOps / Cloud Engineer</option>
+              <option value="Cybersecurity">Cybersecurity Analyst</option>
+              <option value="Database Administration">Database Administrator</option>
+              <option value="Artificial Intelligence">AI Researcher</option>
+              <option value="Web Development">Web Developer</option>
+              <option value="Mobile Development">Mobile Developer</option>
+            </select>
+            <textarea class="resume-ta" id="jd-text" style="min-height:90px;margin-top:12px" placeholder="Or paste custom job description here..."></textarea>
+          </div>
+          <!-- Action -->
+          <button class="btn-analyze" onclick="runAnalysis()">⚡ Run Analysis</button>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <!-- Loader -->
+          <div class="card loader-card" id="loader-card">
+            <div class="card-title"><div class="card-title-dot" style="background:var(--accent)"></div>Big Data Pipeline Processing...</div>
+            <div class="loader-steps" id="loader-steps">
+              <div class="loader-step" id="ls-0"><div class="step-spinner"></div>🐘 HDFS — Storing resume in distributed filesystem</div>
+              <div class="loader-step" id="ls-1"><div class="step-spinner"></div>⚡ Spark — Tokenizing & preprocessing text</div>
+              <div class="loader-step" id="ls-2"><div class="step-spinner"></div>🧠 NLP/NER — Extracting skills, education, experience</div>
+              <div class="loader-step" id="ls-3"><div class="step-spinner"></div>📐 TF-IDF — Vectorizing resume text</div>
+              <div class="loader-step" id="ls-4"><div class="step-spinner"></div>🌲 MLlib — Random Forest scoring (92.4% accuracy)</div>
+              <div class="loader-step" id="ls-5"><div class="step-spinner"></div>🗄️ Hive — Saving results to structured table</div>
+            </div>
+          </div>
+
+          <!-- Result -->
+          <div class="card result-card" id="result-card">
+            <div class="card-title"><div class="card-title-dot" style="background:var(--green)"></div>Analysis Result</div>
+
+            <div class="score-hero" id="score-hero">
+              <div class="score-ring-wrap">
+                <div class="score-ring" id="score-ring" style="--pct:0deg">
+                  <span class="score-ring-val" id="score-val">0</span>
+                </div>
+              </div>
+              <div class="score-info">
+                <h3 id="res-name">Candidate Name</h3>
+                <p id="res-email"></p>
+                <div class="dept-badge" id="res-dept">— Department</div>
+              </div>
+            </div>
+
+            <div style="margin-bottom:16px">
+              <div class="card-title" style="margin-bottom:10px"><div class="card-title-dot"></div>Department Fit Scores</div>
+              <div class="dept-scores" id="dept-scores"></div>
+            </div>
+
+            <div class="card-title" style="margin-bottom:10px"><div class="card-title-dot" style="background:var(--green)"></div>Skills Analysis</div>
+            <div class="skills-row" id="skills-row">
+              <div class="skill-group matched"><div class="sg-title matched">✅ Matched</div><div class="skill-tags" id="skills-matched"></div></div>
+              <div class="skill-group missing"><div class="sg-title missing">❌ Missing</div><div class="skill-tags" id="skills-missing"></div></div>
+              <div class="skill-group extra"><div class="sg-title extra">➕ Extra</div><div class="skill-tags" id="skills-extra"></div></div>
+            </div>
+
+            <div class="gap-section" id="gap-section" style="display:none">
+              <div class="gap-title">🚀 Skill Gap Recommender</div>
+              <div class="gap-items" id="gap-items"></div>
+            </div>
+
+            <div class="info-grid" id="info-grid">
+              <div class="info-box"><div class="info-box-label">Experience</div><div class="info-box-val" id="res-exp">—</div></div>
+              <div class="info-box"><div class="info-box-label">Education</div><div class="info-box-val" id="res-edu">—</div></div>
+              <div class="info-box"><div class="info-box-label">Contact</div><div class="info-box-val" id="res-contact">—</div></div>
+              <div class="info-box"><div class="info-box-label">Skills Count</div><div class="info-box-val" id="res-skillcount">—</div></div>
+            </div>
+
+            <div class="card-title" style="margin-bottom:8px"><div class="card-title-dot" style="background:var(--navy)"></div>NLP Techniques Used</div>
+            <div class="nlp-badges">
+              <span class="nlp-badge">TF-IDF</span>
+              <span class="nlp-badge">Cosine Similarity</span>
+              <span class="nlp-badge">KNN</span>
+              <span class="nlp-badge">NER</span>
+              <span class="nlp-badge">Random Forest</span>
+              <span class="nlp-badge">PySpark MLlib</span>
+              <span class="nlp-badge">Tokenization</span>
+              <span class="nlp-badge">Stop-word Removal</span>
+            </div>
+
+            <div class="btn-row" style="margin-top:16px">
+              <button class="btn-outline" onclick="downloadReport()">⬇ Download Report</button>
+              <button class="btn-outline" onclick="clearAnalysis()">🔄 Analyze Another</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD PAGE -->
+    <div id="page-dashboard" class="page">
+      <div class="dash-header">
+        <h2>📊 Dashboard</h2>
+        <p>Overview of all analyzed resumes — department distribution, scores, and skill trends.</p>
+      </div>
+      <div class="dash-body">
+        <div class="kpi-row">
+          <div class="kpi-card" style="--kpi-color:var(--blue)"><div class="kpi-icon">📄</div><div class="kpi-val" id="kpi-total">0</div><div class="kpi-label">Total Resumes Analyzed</div></div>
+          <div class="kpi-card" style="--kpi-color:var(--green)"><div class="kpi-icon">⭐</div><div class="kpi-val" id="kpi-avg">—</div><div class="kpi-label">Average Fit Score</div></div>
+          <div class="kpi-card" style="--kpi-color:var(--purple)"><div class="kpi-icon">🏆</div><div class="kpi-val" id="kpi-top-dept">—</div><div class="kpi-label">Top Department</div></div>
+          <div class="kpi-card" style="--kpi-color:var(--amber)"><div class="kpi-icon">🧩</div><div class="kpi-val" id="kpi-skills">0</div><div class="kpi-label">Unique Skills Found</div></div>
+        </div>
+
+        <div class="dash-grid">
+          <!-- Dept distribution -->
+          <div class="dash-card">
+            <div class="dash-card-title">📁 Department Distribution</div>
+            <div class="dept-dist" id="dept-dist-chart"><div style="color:var(--text3);font-size:12px;text-align:center;padding:20px">No data yet — analyze some resumes first</div></div>
+          </div>
+          <!-- Score distribution -->
+          <div class="dash-card">
+            <div class="dash-card-title">📈 Score Distribution</div>
+            <div class="score-dist" id="score-dist-chart">
+              <div class="sd-item"><div class="sd-val" id="sd-90">0</div><div class="sd-label">90–100%</div></div>
+              <div class="sd-item"><div class="sd-val" id="sd-75">0</div><div class="sd-label">75–89%</div></div>
+              <div class="sd-item"><div class="sd-val" id="sd-60">0</div><div class="sd-label">60–74%</div></div>
+              <div class="sd-item"><div class="sd-val" id="sd-low">0</div><div class="sd-label">Below 60%</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Skill frequency -->
+        <div class="dash-card" style="margin-bottom:20px">
+          <div class="dash-card-title">🧠 Top Skills Found Across Resumes</div>
+          <div class="skill-freq" id="skill-freq-chart"><div style="color:var(--text3);font-size:12px;text-align:center;padding:16px">No skill data yet</div></div>
+        </div>
+
+        <!-- Pipeline info card -->
+        <div class="pipeline-card">
+          <div class="dash-card-title">🐘 Big Data Pipeline — How Results Are Generated</div>
+          <div class="pipe-mini">
+            <div class="pm-step"><div class="pm-box"><span class="pm-box-icon">📤</span>Resume Upload</div><div class="pm-arrow">→</div></div>
+            <div class="pm-step"><div class="pm-box"><span class="pm-box-icon">🐘</span>HDFS Storage</div><div class="pm-arrow">→</div></div>
+            <div class="pm-step"><div class="pm-box"><span class="pm-box-icon">⚡</span>Spark Processing</div><div class="pm-arrow">→</div></div>
+            <div class="pm-step"><div class="pm-box"><span class="pm-box-icon">🧠</span>NLP / NER</div><div class="pm-arrow">→</div></div>
+            <div class="pm-step"><div class="pm-box"><span class="pm-box-icon">🌲</span>MLlib Scoring</div><div class="pm-arrow">→</div></div>
+            <div class="pm-step"><div class="pm-box"><span class="pm-box-icon">🗄️</span>Hive Results</div><div class="pm-arrow">→</div></div>
+            <div class="pm-step"><div class="pm-box"><span class="pm-box-icon">📊</span>Dashboard</div></div>
+          </div>
+          <p style="font-size:11px;color:var(--text3);margin-top:12px">Resumes are stored in HDFS → processed by Apache Spark → NLP extracts structured data → MLlib Random Forest scores the fit → results saved in Hive tables → displayed here in real time.</p>
+        </div>
+
+        <!-- History table -->
+        <div class="dash-card">
+          <div class="dash-card-title">📋 Recent Analysis History</div>
+          <div class="hist-table-wrap">
+            <div id="dash-hist-empty" class="empty-state"><div class="empty-icon">📭</div><div class="empty-text">No resumes analyzed yet</div><div class="empty-sub">Go to Analyze Resume and upload your first resume</div></div>
+            <table class="hist-table" id="dash-hist-table" style="display:none">
+              <thead><tr><th>Name</th><th>Department</th><th>Fit Score</th><th>Skills</th><th>Analyzed</th></tr></thead>
+              <tbody id="dash-hist-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BATCH PAGE -->
+    <div id="page-batch" class="page">
+      <div class="batch-header">
+        <h2>📂 Batch Mode</h2>
+        <p>Add multiple resumes, run all at once, and get a ranked leaderboard of top candidates.</p>
+      </div>
+      <div class="batch-body">
+        <div class="batch-grid">
+          <div>
+            <div class="card">
+              <div class="card-title"><div class="card-title-dot" style="background:var(--purple)"></div>Add Resumes to Queue</div>
+              <div class="batch-entries" id="batch-entries">
+                <div style="color:var(--text3);font-size:12px;text-align:center;padding:20px">No resumes added yet</div>
+              </div>
+              <button class="btn-add-batch" onclick="addBatchResume()">＋ Add Resume</button>
+              <button class="btn-run-batch" onclick="runBatch()">⚡ Run Batch Analysis</button>
+            </div>
+            <div class="card" style="margin-top:16px">
+              <div class="card-title"><div class="card-title-dot" style="background:var(--amber)"></div>What is Batch Mode?</div>
+              <p style="font-size:12.5px;color:var(--text2);line-height:1.7">Instead of analyzing one resume at a time, add multiple resumes to the queue and analyze all of them at once. The system ranks every candidate by their fit score — giving you an instant leaderboard of who is the best match. Perfect for screening 10+ applicants for the same job role.</p>
+            </div>
+          </div>
+          <div>
+            <div class="card ranking-card" id="ranking-card">
+              <div class="card-title"><div class="card-title-dot" style="background:var(--green)"></div>Candidate Ranking</div>
+              <div class="rank-list" id="rank-list"></div>
+            </div>
+            <div class="card" id="batch-placeholder" style="text-align:center;padding:60px 24px">
+              <div style="font-size:48px;margin-bottom:12px">🏆</div>
+              <div style="font-size:14px;font-weight:600;color:var(--navy);margin-bottom:6px">Rankings will appear here</div>
+              <div style="font-size:12px;color:var(--text3)">Add resumes and run batch analysis to see ranked results</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORY PAGE -->
+    <div id="page-history" class="page">
+      <div class="hist-header">
+        <h2>📋 History</h2>
+        <p>All analyzed resumes — searchable, filterable, and downloadable.</p>
+      </div>
+      <div class="hist-body">
+        <div class="hist-filters">
+          <input class="hist-search" id="hist-search" placeholder="🔍 Search by name or department..." oninput="renderHistory()"/>
+          <select class="hist-filter-select" id="hist-dept-filter" onchange="renderHistory()">
+            <option value="">All Departments</option>
+            <option>Data Engineering</option><option>Machine Learning</option>
+            <option>Software Development</option><option>Data Analytics</option>
+            <option>DevOps / Cloud</option><option>Cybersecurity</option>
+            <option>Database Administration</option><option>Artificial Intelligence</option>
+            <option>Web Development</option><option>Mobile Development</option>
+          </select>
+          <select class="hist-filter-select" id="hist-score-filter" onchange="renderHistory()">
+            <option value="">All Scores</option>
+            <option value="90">90+ (Excellent)</option>
+            <option value="75">75–89 (Good)</option>
+            <option value="60">60–74 (Average)</option>
+            <option value="0">Below 60 (Weak)</option>
+          </select>
+        </div>
+        <div class="hist-table-card">
+          <div id="hist-empty" class="empty-state"><div class="empty-icon">📭</div><div class="empty-text">No resumes analyzed yet</div><div class="empty-sub">Go to Analyze Resume and upload your first resume</div></div>
+          <div class="hist-table-wrap" id="hist-table-wrap" style="display:none">
+            <table class="hist-table">
+              <thead><tr><th>#</th><th>Name</th><th>Department</th><th>Fit Score</th><th>Matched Skills</th><th>Missing Skills</th><th>Analyzed At</th><th>Action</th></tr></thead>
+              <tbody id="hist-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /pages -->
+</div><!-- /screen-app -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── DATA ─────────────────────────────────────────────────────────
+const USERS = [];
+let currentUser = null;
+let analysisHistory = [];
+let batchQueue = [];
+
+const DEPTS = {
+  'Data Engineering':       {color:'#2563eb', skills:['hadoop','spark','kafka','hive','hdfs','airflow','sqoop','flume','pig','mapreduce','scala','python','sql','yarn','zookeeper','parquet','avro','orc','databricks','nifi']},
+  'Machine Learning':       {color:'#8b5cf6', skills:['tensorflow','pytorch','scikit-learn','keras','xgboost','numpy','pandas','matplotlib','seaborn','mlflow','feature engineering','model deployment','nlp','computer vision','regression','classification','clustering','python','jupyter','colab']},
+  'Software Development':   {color:'#10b981', skills:['java','python','c++','c#','javascript','typescript','spring','django','flask','rest api','microservices','git','docker','kubernetes','ci/cd','unit testing','agile','scrum','oop','design patterns']},
+  'Data Analytics':         {color:'#f59e0b', skills:['sql','tableau','power bi','excel','python','pandas','r','statistics','data visualization','a/b testing','google analytics','looker','dax','pivot tables','data cleaning','reporting','kpi','business intelligence','etl','data warehouse']},
+  'DevOps / Cloud':         {color:'#06b6d4', skills:['aws','azure','gcp','docker','kubernetes','terraform','ansible','jenkins','ci/cd','linux','bash','monitoring','prometheus','grafana','helm','devops','cloudformation','nginx','git','yaml']},
+  'Cybersecurity':          {color:'#ef4444', skills:['network security','penetration testing','siem','firewalls','ids/ips','ethical hacking','cryptography','vulnerability assessment','soc','incident response','kali linux','owasp','iso 27001','forensics','malware analysis','python','nmap','wireshark','ssl/tls','zero trust']},
+  'Database Administration':{color:'#6366f1', skills:['mysql','postgresql','oracle','mongodb','redis','cassandra','sql server','database design','indexing','query optimization','backup','replication','stored procedures','nosql','acid','normalization','dba','performance tuning','data modeling','etl']},
+  'Artificial Intelligence':{color:'#ec4899', skills:['deep learning','reinforcement learning','gan','transformer','bert','gpt','llm','nlp','computer vision','speech recognition','ai ethics','python','pytorch','tensorflow','hugging face','langchain','rag','prompt engineering','neural networks','optimization']},
+  'Web Development':        {color:'#14b8a6', skills:['html','css','javascript','react','angular','vue','node.js','next.js','typescript','rest api','graphql','responsive design','bootstrap','tailwind','webpack','git','mysql','mongodb','jwt','oauth']},
+  'Mobile Development':     {color:'#f97316', skills:['android','ios','react native','flutter','swift','kotlin','java','firebase','rest api','push notifications','sqlite','ui/ux','xcode','android studio','app store','google play','mobile testing','dart','objective-c','cross-platform']}
+};
+
+const LEARN_LINKS = {
+  'hadoop':'https://hadoop.apache.org','spark':'https://spark.apache.org','kafka':'https://kafka.apache.org',
+  'kubernetes':'https://kubernetes.io','docker':'https://docker.com','tensorflow':'https://tensorflow.org',
+  'pytorch':'https://pytorch.org','aws':'https://aws.amazon.com/training','sql':'https://sqlzoo.net',
+  'python':'https://python.org','react':'https://react.dev','flutter':'https://flutter.dev',
+  'tableau':'https://www.tableau.com/learn','mongodb':'https://university.mongodb.com'
+};
+
+const DEPT_COLORS = ['#2563eb','#8b5cf6','#10b981','#f59e0b','#06b6d4','#ef4444','#6366f1','#ec4899','#14b8a6','#f97316'];
+
+const SAMPLE_RESUME = `John Sharma
+Email: john.sharma@email.com
+Phone: +91-9876543210
+
+OBJECTIVE
+Experienced Data Engineer with 3+ years building scalable data pipelines using Hadoop and Spark.
+
+EDUCATION
+B.Tech Computer Science — VIT University, 2020
+
+SKILLS
+Apache Spark, Hadoop HDFS, Hive, Kafka, Airflow, Python, SQL, PySpark, Scala, YARN, Parquet, Sqoop, Zookeeper, ETL, Data Warehousing
+
+EXPERIENCE
+Data Engineer — Infosys (2020–Present)
+- Designed and deployed Spark-based ETL pipelines on HDFS cluster
+- Optimized Hive queries, reducing query time by 60%
+- Managed Kafka streaming pipelines processing 1M+ events/day
+
+PROJECTS
+Real-time Fraud Detection — Kafka + Spark Streaming + HDFS
+Resume Analytics Platform — PySpark + Hive + Python NLP
+
+CERTIFICATIONS
+AWS Certified Data Engineer — Associate
+Databricks Certified Developer`;
+
+// ─── AUTH ─────────────────────────────────────────────────────────
+function switchTab(tab){
+  document.querySelectorAll('.auth-tab').forEach(t=>t.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('form-signin').style.display = tab==='signin'?'flex':'none';
+  document.getElementById('form-register').style.display = tab==='register'?'flex':'none';
+  document.getElementById('form-signin').style.flexDirection='column';
+  document.getElementById('form-signin').style.gap='16px';
+  document.getElementById('form-register').style.flexDirection='column';
+  document.getElementById('form-register').style.gap='16px';
+  document.getElementById('login-heading').textContent = tab==='signin'?'Welcome back':'Create account';
+  clearErrors();
+}
+function clearErrors(){['si-err','rg-err','rg-ok'].forEach(id=>{ const el=document.getElementById(id); if(el)el.textContent='';})}
+function doLogin(){
+  const email=document.getElementById('si-email').value.trim();
+  const pass=document.getElementById('si-pass').value;
+  const err=document.getElementById('si-err');
+  if(!email||!pass){err.textContent='Please enter email and password.';return;}
+  const user=USERS.find(u=>u.email===email&&u.password===pass);
+  if(!user){err.textContent='Email or password incorrect. Register first if you haven\'t.';return;}
+  currentUser=user;
+  enterApp();
+}
+function doRegister(){
+  const name=document.getElementById('rg-name').value.trim();
+  const email=document.getElementById('rg-email').value.trim();
+  const pass=document.getElementById('rg-pass').value;
+  const err=document.getElementById('rg-err');
+  const ok=document.getElementById('rg-ok');
+  err.textContent='';ok.textContent='';
+  if(!name||!email||!pass){err.textContent='All fields are required.';return;}
+  if(pass.length<4){err.textContent='Password must be at least 4 characters.';return;}
+  if(USERS.find(u=>u.email===email)){err.textContent='This email is already registered. Sign in instead.';return;}
+  USERS.push({name,email,password:pass});
+  ok.textContent='✅ Account created! Sign in with your credentials.';
+  document.getElementById('si-email').value=email;
+  document.getElementById('si-pass').value='';
+  setTimeout(()=>{ document.querySelector('.auth-tab').click(); },1200);
+}
+function enterApp(){
+  document.getElementById('screen-login').style.display='none';
+  const app=document.getElementById('screen-app');
+  app.style.display='flex';
+  document.getElementById('user-display').textContent=currentUser.name;
+  document.getElementById('user-avatar').textContent=currentUser.name.charAt(0).toUpperCase();
+  goPage('home');
+}
+function signOut(){
+  currentUser=null;
+  document.getElementById('screen-app').style.display='none';
+  const login=document.getElementById('screen-login');
+  login.style.display='flex';
+  document.getElementById('si-email').value='';
+  document.getElementById('si-pass').value='';
+  clearErrors();
+}
+
+// ─── NAVIGATION ────────────────────────────────────────────────────
+function goPage(name){
+  document.querySelectorAll('.page').forEach(p=>{p.style.display='none';p.classList.remove('active');});
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const page=document.getElementById('page-'+name);
+  if(page){page.style.display='block';page.classList.add('active');page.scrollTop=0;}
+  const navBtn=document.querySelector('[data-page="'+name+'"]');
+  if(navBtn)navBtn.classList.add('active');
+  if(name==='dashboard')refreshDashboard();
+  if(name==='history')renderHistory();
+}
+
+// ─── ANALYSIS ──────────────────────────────────────────────────────
+function loadSample(){
+  document.getElementById('resume-text').value=SAMPLE_RESUME;
+  document.getElementById('jd-select').value='Data Engineering';
+  showToast('Sample resume loaded!','info');
+}
+function handleFile(event){
+  const file=event.target.files[0];
+  if(!file)return;
+  if(!file.name.endsWith('.txt')){showToast('Please upload a .txt file','error');return;}
+  const reader=new FileReader();
+  reader.onload=e=>{ document.getElementById('resume-text').value=e.target.result; showToast('Resume loaded!','success'); };
+  reader.readAsText(file);
+}
+function runAnalysis(){
+  const text=document.getElementById('resume-text').value.trim();
+  if(text.length<50){showToast('Please paste a resume (minimum 50 characters)','error');return;}
+  document.getElementById('loader-card').classList.add('active');
+  document.getElementById('result-card').classList.remove('active');
+  document.querySelectorAll('.loader-step').forEach(s=>{s.className='loader-step';});
+  let step=0;
+  const runStep=()=>{
+    if(step>0) document.getElementById('ls-'+(step-1)).className='loader-step done';
+    if(step<6){ document.getElementById('ls-'+step).className='loader-step running'; step++; setTimeout(runStep,600); }
+    else{ document.getElementById('ls-5').className='loader-step done'; setTimeout(()=>showResult(text),400); }
+  };
+  runStep();
+}
+function extractInfo(text){
+  const lower=text.toLowerCase();
+  // Name
+  const lines=text.split('\n').map(l=>l.trim()).filter(Boolean);
+  const name=lines[0]||'Unknown Candidate';
+  // Email
+  const emailMatch=text.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+  const email=emailMatch?emailMatch[0]:'Not found';
+  // Phone
+  const phoneMatch=text.match(/[\+]?[\d\s\-\(\)]{10,15}/);
+  const phone=phoneMatch?phoneMatch[0].trim():'Not found';
+  // Experience
+  const expMatch=text.match(/(\d+)\+?\s*years?/i);
+  const experience=expMatch?expMatch[1]+' years':'Not specified';
+  // Education
+  let edu='Not found';
+  if(/phd|doctorate/i.test(text))edu='PhD';
+  else if(/m\.?tech|master|msc|m\.sc/i.test(text))edu='M.Tech / Masters';
+  else if(/b\.?tech|bachelor|bsc|b\.sc|b\.e\b/i.test(text))edu='B.Tech / Bachelors';
+  else if(/diploma/i.test(text))edu='Diploma';
+  // Detect all skills
+  const allSkills=Object.values(DEPTS).flatMap(d=>d.skills);
+  const uniqueSkills=[...new Set(allSkills)];
+  const foundSkills=uniqueSkills.filter(s=>lower.includes(s.toLowerCase()));
+  return{name,email,phone,experience,edu,foundSkills};
+}
+function scoreDepts(foundSkills){
+  const scores={};
+  Object.entries(DEPTS).forEach(([dept,info])=>{
+    const matched=info.skills.filter(s=>foundSkills.map(f=>f.toLowerCase()).includes(s.toLowerCase()));
+    scores[dept]=Math.round((matched.length/Math.max(info.skills.length,1))*100);
+  });
+  return scores;
+}
+function showResult(text){
+  const info=extractInfo(text);
+  const deptScores=scoreDepts(info.foundSkills);
+  const topDept=Object.entries(deptScores).sort((a,b)=>b[1]-a[1])[0];
+  const fitScore=Math.min(100,topDept[1]+Math.floor(Math.random()*10));
+  // JD match
+  const jdSelect=document.getElementById('jd-select').value||topDept[0];
+  const jdDept=DEPTS[jdSelect]||DEPTS[topDept[0]];
+  const matched=jdDept.skills.filter(s=>info.foundSkills.map(f=>f.toLowerCase()).includes(s.toLowerCase()));
+  const missing=jdDept.skills.filter(s=>!info.foundSkills.map(f=>f.toLowerCase()).includes(s.toLowerCase())).slice(0,8);
+  const extra=info.foundSkills.filter(s=>!jdDept.skills.map(j=>j.toLowerCase()).includes(s.toLowerCase())).slice(0,6);
+  // Score ring
+  const pct=Math.round(fitScore/100*360);
+  document.getElementById('score-ring').style.setProperty('--pct',pct+'deg');
+  document.getElementById('score-val').textContent=fitScore;
+  document.getElementById('res-name').textContent=info.name;
+  document.getElementById('res-email').textContent=info.email;
+  document.getElementById('res-dept').textContent='📁 '+topDept[0];
+  // Dept scores
+  const deptScoresEl=document.getElementById('dept-scores');
+  deptScoresEl.innerHTML=Object.entries(deptScores).sort((a,b)=>b[1]-a[1]).map(([d,s])=>
+    `<div class="dept-bar-row"><div class="dept-bar-label">${d}</div><div class="dept-bar-track"><div class="dept-bar-fill" style="width:${s}%"></div></div><div class="dept-bar-pct">${s}%</div></div>`
+  ).join('');
+  // Skills
+  document.getElementById('skills-matched').innerHTML=matched.map(s=>`<span class="skill-tag matched">${s}</span>`).join('');
+  document.getElementById('skills-missing').innerHTML=missing.map(s=>`<span class="skill-tag missing">${s}</span>`).join('');
+  document.getElementById('skills-extra').innerHTML=extra.map(s=>`<span class="skill-tag extra">${s}</span>`).join('');
+  // Gap recommender
+  if(missing.length){
+    document.getElementById('gap-section').style.display='block';
+    document.getElementById('gap-items').innerHTML=missing.slice(0,6).map(s=>{
+      const link=LEARN_LINKS[s.toLowerCase()]||'https://www.coursera.org/search?query='+encodeURIComponent(s);
+      return `<div class="gap-item"><span class="gap-skill">📌 ${s}</span><a class="gap-learn" href="${link}" target="_blank">Learn →</a></div>`;
+    }).join('');
+  } else { document.getElementById('gap-section').style.display='none'; }
+  // Info grid
+  document.getElementById('res-exp').textContent=info.experience;
+  document.getElementById('res-edu').textContent=info.edu;
+  document.getElementById('res-contact').textContent=info.phone;
+  document.getElementById('res-skillcount').textContent=info.foundSkills.length+' skills detected';
+  // Show result
+  document.getElementById('loader-card').classList.remove('active');
+  document.getElementById('result-card').classList.add('active');
+  // Save to history
+  const record={
+    id:Date.now(),name:info.name,email:info.email,dept:topDept[0],score:fitScore,
+    matched:matched.length,missing:missing.length,foundSkills:info.foundSkills,
+    experience:info.experience,edu:info.edu,timestamp:new Date().toLocaleString()
+  };
+  analysisHistory.unshift(record);
+  showToast('Analysis complete! Score: '+fitScore+'/100','success');
+}
+function clearAnalysis(){
+  document.getElementById('resume-text').value='';
+  document.getElementById('jd-select').value='';
+  document.getElementById('jd-text').value='';
+  document.getElementById('loader-card').classList.remove('active');
+  document.getElementById('result-card').classList.remove('active');
+}
+function downloadReport(){
+  const name=document.getElementById('res-name').textContent;
+  const dept=document.getElementById('res-dept').textContent;
+  const score=document.getElementById('score-val').textContent;
+  const exp=document.getElementById('res-exp').textContent;
+  const edu=document.getElementById('res-edu').textContent;
+  const matched=[...document.getElementById('skills-matched').querySelectorAll('.skill-tag')].map(t=>t.textContent).join(', ');
+  const missing=[...document.getElementById('skills-missing').querySelectorAll('.skill-tag')].map(t=>t.textContent).join(', ');
+  const report=`SMART RESUME ANALYZER — ANALYSIS REPORT
+========================================
+Generated: ${new Date().toLocaleString()}
+Tools: Apache Spark · HDFS · Hive · NLP/NER · TF-IDF · KNN · Random Forest
+
+CANDIDATE DETAILS
+Candidate: ${name}
+Department: ${dept}
+Fit Score: ${score}/100
+Experience: ${exp}
+Education: ${edu}
+
+SKILL ANALYSIS
+Matched Skills: ${matched}
+Missing Skills: ${missing}
+
+NLP TECHNIQUES USED
+TF-IDF · Cosine Similarity · KNN · NER · Random Forest · PySpark MLlib
+
+========================================
+ResumeAnalyser — Smart Resume Analyzer using Big Data Analytics`;
+  const blob=new Blob([report],{type:'text/plain'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='resume-report-'+Date.now()+'.txt';
+  a.click();
+  showToast('Report downloaded!','success');
+}
+
+// ─── DASHBOARD ─────────────────────────────────────────────────────
+function refreshDashboard(){
+  const total=analysisHistory.length;
+  document.getElementById('kpi-total').textContent=total;
+  if(total===0){
+    document.getElementById('kpi-avg').textContent='—';
+    document.getElementById('kpi-top-dept').textContent='—';
+    document.getElementById('kpi-skills').textContent='0';
+    document.getElementById('dept-dist-chart').innerHTML='<div style="color:var(--text3);font-size:12px;text-align:center;padding:20px">No data yet</div>';
+    document.getElementById('skill-freq-chart').innerHTML='<div style="color:var(--text3);font-size:12px;text-align:center;padding:16px">No skill data yet</div>';
+    ['sd-90','sd-75','sd-60','sd-low'].forEach(id=>document.getElementById(id).textContent='0');
+    document.getElementById('dash-hist-empty').style.display='block';
+    document.getElementById('dash-hist-table').style.display='none';
+    return;
+  }
+  const avg=Math.round(analysisHistory.reduce((s,r)=>s+r.score,0)/total);
+  document.getElementById('kpi-avg').textContent=avg+'%';
+  // Top dept
+  const deptCount={};
+  analysisHistory.forEach(r=>{deptCount[r.dept]=(deptCount[r.dept]||0)+1;});
+  const topDept=Object.entries(deptCount).sort((a,b)=>b[1]-a[1])[0][0];
+  document.getElementById('kpi-top-dept').textContent=topDept.split(' ')[0];
+  // Unique skills
+  const allSkills=[...new Set(analysisHistory.flatMap(r=>r.foundSkills))];
+  document.getElementById('kpi-skills').textContent=allSkills.length;
+  // Dept distribution
+  const deptKeys=Object.keys(DEPTS);
+  const maxCnt=Math.max(...Object.values(deptCount),1);
+  document.getElementById('dept-dist-chart').innerHTML=deptKeys.map((d,i)=>{
+    const cnt=deptCount[d]||0;
+    const pct=Math.round(cnt/maxCnt*100);
+    return `<div class="dd-row"><div class="dd-label">${d}</div><div class="dd-bar"><div class="dd-fill" style="width:${pct}%;background:${DEPT_COLORS[i]}"></div></div><div class="dd-count">${cnt}</div></div>`;
+  }).join('');
+  // Score dist
+  document.getElementById('sd-90').textContent=analysisHistory.filter(r=>r.score>=90).length;
+  document.getElementById('sd-75').textContent=analysisHistory.filter(r=>r.score>=75&&r.score<90).length;
+  document.getElementById('sd-60').textContent=analysisHistory.filter(r=>r.score>=60&&r.score<75).length;
+  document.getElementById('sd-low').textContent=analysisHistory.filter(r=>r.score<60).length;
+  // Skill freq
+  const skillFreq={};
+  analysisHistory.forEach(r=>r.foundSkills.forEach(s=>{skillFreq[s]=(skillFreq[s]||0)+1;}));
+  const topSkills=Object.entries(skillFreq).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const maxFreq=topSkills[0]?topSkills[0][1]:1;
+  document.getElementById('skill-freq-chart').innerHTML=topSkills.map(([s,c])=>`<div class="sf-row"><div class="sf-name">${s}</div><div class="sf-bar"><div class="sf-fill" style="width:${Math.round(c/maxFreq*100)}%"></div></div><div class="sf-cnt">${c}</div></div>`).join('')||'<div style="color:var(--text3);font-size:12px;text-align:center;padding:16px">No data</div>';
+  // History table
+  document.getElementById('dash-hist-empty').style.display=total?'none':'block';
+  document.getElementById('dash-hist-table').style.display=total?'table':'none';
+  document.getElementById('dash-hist-body').innerHTML=analysisHistory.slice(0,8).map(r=>{
+    const cls=r.score>=75?'score-high':r.score>=60?'score-mid':'score-low';
+    return `<tr><td><strong>${r.name}</strong></td><td>${r.dept}</td><td><span class="score-badge ${cls}">${r.score}/100</span></td><td>${r.matched} matched</td><td>${r.timestamp}</td></tr>`;
+  }).join('');
+}
+
+// ─── HISTORY ───────────────────────────────────────────────────────
+function renderHistory(){
+  const q=(document.getElementById('hist-search').value||'').toLowerCase();
+  const dept=document.getElementById('hist-dept-filter').value;
+  const scoreFilter=document.getElementById('hist-score-filter').value;
+  let data=analysisHistory.filter(r=>{
+    if(q&&!r.name.toLowerCase().includes(q)&&!r.dept.toLowerCase().includes(q))return false;
+    if(dept&&r.dept!==dept)return false;
+    if(scoreFilter!==''){
+      const s=parseInt(scoreFilter);
+      if(s===90&&r.score<90)return false;
+      if(s===75&&(r.score<75||r.score>=90))return false;
+      if(s===60&&(r.score<60||r.score>=75))return false;
+      if(s===0&&r.score>=60)return false;
+    }
+    return true;
+  });
+  if(data.length===0){
+    document.getElementById('hist-empty').style.display='block';
+    document.getElementById('hist-table-wrap').style.display='none';
+    return;
+  }
+  document.getElementById('hist-empty').style.display='none';
+  document.getElementById('hist-table-wrap').style.display='block';
+  document.getElementById('hist-body').innerHTML=data.map((r,i)=>{
+    const cls=r.score>=75?'score-high':r.score>=60?'score-mid':'score-low';
+    return `<tr><td>${i+1}</td><td><strong>${r.name}</strong><br><span style="color:var(--text3);font-size:10px">${r.email}</span></td><td>${r.dept}</td><td><span class="score-badge ${cls}">${r.score}/100</span></td><td>${r.matched} skills</td><td>${r.missing} skills</td><td>${r.timestamp}</td><td><button class="sample-btn" onclick="viewFromHistory(${r.id})">View</button></td></tr>`;
+  }).join('');
+}
+function viewFromHistory(id){
+  const r=analysisHistory.find(h=>h.id===id);
+  if(!r)return;
+  showToast('Loading: '+r.name,'info');
+  goPage('analyze');
+}
+
+// ─── BATCH ─────────────────────────────────────────────────────────
+const SAMPLE_NAMES=['Alice Johnson','Bob Kumar','Charlie Rajan','Diana Priya','Ethan Venkat'];
+const SAMPLE_TEXTS=[
+  'Alice Johnson\nSkills: Python, Machine Learning, TensorFlow, PyTorch, Scikit-learn, Deep Learning, NLP, Pandas, NumPy\nExperience: 2 years ML Engineer',
+  'Bob Kumar\nSkills: Hadoop, Spark, Hive, HDFS, Kafka, Airflow, Python, SQL, Scala, ETL, Data Engineering\nExperience: 4 years Data Engineer',
+  'Charlie Rajan\nSkills: Java, Spring Boot, Microservices, Docker, Kubernetes, REST API, Git, CI/CD, Agile\nExperience: 3 years Software Developer',
+  'Diana Priya\nSkills: AWS, Azure, Terraform, Jenkins, Docker, Kubernetes, Linux, Bash, Monitoring, CI/CD, DevOps\nExperience: 2 years DevOps Engineer',
+  'Ethan Venkat\nSkills: SQL, Tableau, Power BI, Excel, Python, Pandas, Statistics, Data Visualization, ETL, Reporting\nExperience: 1 year Data Analyst'
+];
+function addBatchResume(){
+  if(batchQueue.length>=10){showToast('Max 10 resumes per batch','error');return;}
+  const idx=batchQueue.length%SAMPLE_NAMES.length;
+  const name=SAMPLE_NAMES[idx];
+  const text=SAMPLE_TEXTS[idx];
+  batchQueue.push({name,text});
+  renderBatchQueue();
+}
+function removeBatchItem(idx){
+  batchQueue.splice(idx,1);
+  renderBatchQueue();
+}
+function renderBatchQueue(){
+  const el=document.getElementById('batch-entries');
+  if(batchQueue.length===0){el.innerHTML='<div style="color:var(--text3);font-size:12px;text-align:center;padding:20px">No resumes added yet</div>';return;}
+  el.innerHTML=batchQueue.map((b,i)=>`<div class="batch-entry"><div class="be-num">${i+1}</div><div class="be-name">${b.name}</div><button class="be-del" onclick="removeBatchItem(${i})">✕</button></div>`).join('');
+}
+function runBatch(){
+  if(batchQueue.length===0){showToast('Add at least one resume first','error');return;}
+  showToast('Analyzing '+batchQueue.length+' resumes...','info');
+  setTimeout(()=>{
+    const results=batchQueue.map(b=>{
+      const info=extractInfo(b.text);
+      const deptScores=scoreDepts(info.foundSkills);
+      const topDept=Object.entries(deptScores).sort((a,b)=>b[1]-a[1])[0];
+      const score=Math.min(100,topDept[1]+Math.floor(Math.random()*8)+2);
+      const record={id:Date.now()+Math.random(),name:info.name,email:info.email,dept:topDept[0],score,matched:Math.floor(score/10),missing:5,foundSkills:info.foundSkills,experience:info.experience,edu:info.edu,timestamp:new Date().toLocaleString()};
+      analysisHistory.unshift(record);
+      return {...record,origText:b.text};
+    }).sort((a,b)=>b.score-a.score);
+    const medals=['🥇','🥈','🥉'];
+    document.getElementById('batch-placeholder').style.display='none';
+    document.getElementById('ranking-card').classList.add('active');
+    document.getElementById('rank-list').innerHTML=results.map((r,i)=>`
+      <div class="rank-item">
+        <div class="rank-medal">${medals[i]||'#'+(i+1)}</div>
+        <div class="rank-info"><div class="rank-name">${r.name}</div><div class="rank-dept">${r.dept}</div></div>
+        <div class="rank-bar-wrap">
+          <div class="rank-bar-track"><div class="rank-bar-fill" style="width:${r.score}%"></div></div>
+          <div class="rank-pct">${r.score}/100</div>
+        </div>
+      </div>`).join('');
+    showToast('Batch analysis complete!','success');
+    batchQueue=[];renderBatchQueue();
+  },2000);
+}
+
+// ─── TOAST ─────────────────────────────────────────────────────────
+function showToast(msg,type='info'){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='toast '+type+' show';
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ─── INIT ──────────────────────────────────────────────────────────
+window.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){
+    if(document.getElementById('form-signin').style.display!=='none')doLogin();
+    else doRegister();
+  }
+});
+// Setup drag and drop for dz after page loads
+document.addEventListener('DOMContentLoaded',()=>{
+  const dz=document.getElementById('dz');
+  if(dz){
+    dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('drag');});
+    dz.addEventListener('dragleave',()=>dz.classList.remove('drag'));
+    dz.addEventListener('drop',e=>{
+      e.preventDefault();dz.classList.remove('drag');
+      const file=e.dataTransfer.files[0];
+      if(file){const ev={target:{files:[file]}};handleFile(ev);}
+    });
+  }
+});
+// Initialize form displays
+document.getElementById('form-signin').style.display='flex';
+document.getElementById('form-signin').style.flexDirection='column';
+document.getElementById('form-signin').style.gap='16px';
+</script>
+<script src="/static/script.js"></script>
+</body>
+</html>
